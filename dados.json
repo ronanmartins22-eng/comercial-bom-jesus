@@ -1,5 +1,5 @@
 {
- "v": 1798045914580,
+ "v": 1798046146130,
  "lista": [
   {
    "id": "acucar-kg",
@@ -236,73 +236,66 @@
    "preco": 1.5
   },
   {
-   "id": "bala-de-menta",
-   "nome": "Bala de menta",
-   "cat": "Doces e chocolates",
-   "preco": 1,
-   "qtd": 4
-  },
-  {
    "id": "bombom-serenata-de-amor",
    "nome": "Bombom Serenata de Amor",
-   "cat": "Doces e chocolates",
+   "cat": "Bombons, doces e chocolates",
    "preco": 1.5
   },
   {
    "id": "caixa-de-chocolate-garoto",
    "nome": "Caixa de chocolate Garoto",
-   "cat": "Doces e chocolates",
+   "cat": "Bombons, doces e chocolates",
    "preco": 16.5
   },
   {
    "id": "chiclete-bolitas",
    "nome": "Chiclete bolitas",
-   "cat": "Doces e chocolates",
+   "cat": "Bombons, doces e chocolates",
    "preco": 1,
    "qtd": 4
   },
   {
    "id": "chiclete-bubbaloo",
    "nome": "Chiclete Bubbaloo",
-   "cat": "Doces e chocolates",
+   "cat": "Bombons, doces e chocolates",
    "preco": 1,
    "qtd": 3
   },
   {
    "id": "chiclete-tatuagem",
    "nome": "Chiclete tatuagem",
-   "cat": "Doces e chocolates",
+   "cat": "Bombons, doces e chocolates",
    "preco": 1,
    "qtd": 3
   },
   {
    "id": "chocolate-baton",
    "nome": "Chocolate Baton",
-   "cat": "Doces e chocolates",
+   "cat": "Bombons, doces e chocolates",
    "preco": 2.5
   },
   {
    "id": "chocolate-em-barra-garoto",
    "nome": "Chocolate em barra Garoto",
-   "cat": "Doces e chocolates",
+   "cat": "Bombons, doces e chocolates",
    "preco": 10
   },
   {
    "id": "chocolate-kit-kat",
    "nome": "Chocolate Kit Kat",
-   "cat": "Doces e chocolates",
+   "cat": "Bombons, doces e chocolates",
    "preco": 5
   },
   {
    "id": "confeito-de-chocolate-dubom",
    "nome": "Confeito de chocolate Dubom",
-   "cat": "Doces e chocolates",
+   "cat": "Bombons, doces e chocolates",
    "preco": 9.5
   },
   {
    "id": "confeito-colorido-dubom",
    "nome": "Confeito colorido Dubom",
-   "cat": "Doces e chocolates",
+   "cat": "Bombons, doces e chocolates",
    "preco": 9.5
   },
   {
@@ -766,6 +759,13 @@
    "nome": "Embalagem mini torta prata G-32",
    "cat": "Descartáveis e embalagens",
    "preco": 3
+  },
+  {
+   "id": "bombons-de-menta",
+   "nome": "Bombons de menta",
+   "cat": "Bombons, doces e chocolates",
+   "preco": 1,
+   "qtd": 4
   }
  ]
 }

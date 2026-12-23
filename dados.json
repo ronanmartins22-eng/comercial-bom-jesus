@@ -1,5 +1,5 @@
 {
- "v": 1798048556893,
+ "v": 1798051147333,
  "lista": [
   {
    "id": "acucar-kg",
@@ -766,6 +766,18 @@
    "cat": "Bombons, doces e chocolates",
    "preco": 1,
    "qtd": 4
+  },
+  {
+   "id": "gilete-caixa",
+   "nome": "Gilete (caixa)",
+   "cat": "Higiene e bebê",
+   "preco": 5
+  },
+  {
+   "id": "gilete-unidade",
+   "nome": "Gilete (unidade)",
+   "cat": "Higiene e bebê",
+   "preco": 1
   }
  ]
 }

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Comercial Bom Jesus</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-title" content="Bom Jesus">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b7a3b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--verde:#0b7a3b;--fundo:#064d25;--folha:#e6f5ea;--linha:#cfe3d5;--ink:#10261a;--mudo:#4c6656;--sol:#ffd42e;--erro:#b3261e;
+--cond:"Sofia Sans Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--cond);font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:700;background:var(--folha);color:var(--fundo)}
+button:hover{background:#d2ecd9}
+button:disabled{opacity:.45;cursor:default}
+button.cheio{background:var(--verde);color:#fff}button.cheio:hover{background:var(--fundo)}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px;box-shadow:0 0 0 2px var(--fundo)}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+
+.topo{background:var(--verde);color:#fff}
+.topo .w{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-top:18px}
+h1{font-size:clamp(32px,5vw,48px)}
+.abas{display:flex;gap:4px;background:var(--fundo);padding:4px;border-radius:13px}
+.abas button{background:none;color:#fff}
+.abas button[aria-selected=true]{background:#fff;color:var(--fundo)}
+.fixo{position:sticky;top:0;z-index:5;pointer-events:none}
+.fixo>.barra{background:var(--verde);padding-block:14px 12px;pointer-events:auto}
+/* toldo da mercearia */
+.toldo{height:26px;filter:drop-shadow(0 3px 3px #064d2540);background:repeat-x center top/64px 26px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 26'%3E%3Cpath fill='%230b7a3b' d='M0 0h32v10a16 16 0 0 1-32 0z'/%3E%3Cpath fill='%23fff' d='M32 0h32v10a16 16 0 0 1-32 0z'/%3E%3C/svg%3E")}
+.busca{position:relative}
+.busca svg{position:absolute;left:18px;top:17px;width:24px;height:24px;stroke:var(--verde);fill:none;stroke-width:2.6;stroke-linecap:round;pointer-events:none}
+#q{width:100%;height:58px;border:0;border-radius:14px;background:#fff;padding:0 60px 0 54px;font-size:20px;-webkit-appearance:none}
+#q::placeholder{color:var(--mudo);opacity:1}#q::-webkit-search-cancel-button{display:none}
+#limpar{position:absolute;right:7px;top:7px;width:44px;padding:0;font-size:24px;line-height:1}
+
+.corpo{display:grid;grid-template-columns:minmax(0,1fr);padding-block:8px 72px}
+#cats{display:flex;gap:8px;overflow-x:auto;margin-inline:calc(-1*max(16px,3vw));padding:6px max(16px,3vw) 12px;scrollbar-width:none}
+#cats button{flex:none;white-space:nowrap;font-weight:600}
+#cats small{font-size:14px;color:var(--mudo);margin-left:5px}
+#cats [aria-pressed=true]{background:var(--fundo);color:#fff}#cats [aria-pressed=true] small{color:#fff}
+#info{margin:4px 0 0;color:var(--mudo)}
+section.cat{margin-top:26px}
+.cat h2{font-size:30px;color:var(--fundo);padding-bottom:8px;border-bottom:3px solid var(--verde)}
+.cat ul{list-style:none;margin:0;padding:0}
+.cat li{display:flex;align-items:center;gap:12px;min-height:54px;padding:7px 0;border-bottom:1px solid var(--linha)}
+.nome{flex:1;line-height:1.25;text-wrap:pretty}
+mark{background:var(--sol);color:inherit;border-radius:3px}
+.tag{display:inline-block;font-size:13px;font-weight:700;line-height:1;padding:4px 7px;border-radius:6px;margin-left:6px;background:var(--sol);white-space:nowrap}
+.tag.conf{background:none;box-shadow:inset 0 0 0 1.5px var(--mudo);color:var(--mudo)}
+.preco{font:800 27px/1 var(--cond);color:var(--verde);white-space:nowrap;font-variant-numeric:tabular-nums}
+.preco small{font:600 15px "Sofia Sans",sans-serif;color:var(--mudo);margin-right:3px}
+.acoes{display:flex;gap:6px}.acoes button{padding:0 12px;font-size:15px}
+.excluir{background:none;color:var(--erro)}.excluir:hover{background:#fbe9e7}
+.vazio{padding:56px 0;text-align:center}.vazio h2{font-size:32px;margin-bottom:6px}.vazio p{margin:0 0 18px;color:var(--mudo)}
+
+#editor{margin-top:10px;display:grid;gap:16px}
+form{background:var(--folha);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+form h2{font-size:28px;color:var(--fundo)}
+form p{margin:0;color:var(--mudo);font-size:16px}
+form>button,form .fim{align-self:start}.fim{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+form button:not(.cheio){background:#fff}
+label{font-weight:600;display:block}
+label input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px;min-height:48px;border:1.5px solid #8fb39c;border-radius:10px;background:#fff;padding:8px 12px;font-weight:400}
+textarea{flex:1;min-height:150px;resize:vertical}
+.dupla{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;flex-wrap:wrap;gap:4px 22px}.chk label{display:flex;align-items:center;gap:9px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--verde)}
+.erro{color:var(--erro);font-weight:600}
+.muda{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:2px solid var(--verde);border-radius:16px;padding:12px 16px}
+.muda p{flex:1 1 260px;margin:0}
+#aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;border-radius:12px;padding:8px 10px 8px 18px;min-height:60px}
+#aviso button{background:var(--sol);color:var(--ink)}
+.trancado .fixo{position:static}.trancado .abas,.trancado .barra,.trancado .corpo{display:none!important}.trancado .topo{padding-bottom:18px}
+#entrada{padding-block:22px 64px}#entrada form,#acesso{max-width:560px;margin:auto}#acesso{margin:0}
+form a{color:var(--verde);font-weight:700}form ol{margin:0;padding-left:22px}form ol li{margin-bottom:6px}
+details{border:1.5px solid var(--linha);border-radius:16px;padding:0 20px}summary{cursor:pointer;font-weight:700;padding:14px 0}details form{padding:0 0 20px;background:none}details form button:not(.cheio){background:var(--folha)}
+.rodape{background:var(--fundo);color:#fff;padding-block:24px}
+
+@media(min-width:900px){
+ .corpo{grid-template-columns:250px minmax(0,1fr);gap:44px;padding-top:14px}
+ #cats{flex-direction:column;gap:2px;position:sticky;top:108px;align-self:start;max-height:calc(100vh - 116px);overflow:auto;margin:0;padding:4px}
+ #cats button{display:flex;justify-content:space-between;align-items:center;min-height:38px;background:none;padding:0 12px;text-align:left}
+ #cats button:hover{background:var(--folha)}#cats [aria-pressed=true],#cats [aria-pressed=true]:hover{background:var(--fundo)}
+ .cat ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px}
+ .ed .cat ul{grid-template-columns:minmax(0,1fr)}
+ #editor{grid-template-columns:repeat(2,minmax(0,1fr))}.muda{grid-column:1/-1}
+}
+@media(max-width:560px){
+ .abas{width:100%}.abas button{flex:1}
+ .ed .cat li{flex-wrap:wrap}.ed .acoes{width:100%;justify-content:flex-end;margin-top:-4px}
+}
+</style>
+</head>
+<body class="trancado">
+<header class="topo"><div class="w">
+ <h1>Comercial Bom Jesus</h1>
+ <div class="abas" role="tablist">
+  <button role="tab" id="aba-produtos" aria-controls="painel">Produtos</button>
+  <button role="tab" id="aba-editar" aria-controls="painel">Editar lista</button>
+ </div>
+</div></header>
+<div class="fixo">
+ <div class="barra"><div class="w"><div class="busca">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+  <input id="q" type="search" placeholder="Pesquisar produto" aria-label="Pesquisar produto" autocomplete="off" enterkeyhint="search">
+  <button id="limpar" type="button" aria-label="Limpar pesquisa" hidden>×</button>
+ </div></div></div>
+ <div class="toldo"></div>
+</div>
+
+<div class="w" id="entrada">
+ <p id="carregando">Carregando…</p>
+ <form id="f-senha" novalidate hidden>
+  <h2>Entrar</h2>
+  <label>Senha da equipe<input id="senha" type="password" autocomplete="current-password"></label>
+  <p class="erro" id="e-senha" role="alert" hidden></p>
+  <button class="cheio">Entrar</button>
+  <p>A senha fica lembrada neste aparelho.</p>
+ </form>
+ <form id="f-criar" novalidate hidden>
+  <h2>Primeira configuração</h2>
+  <p>Só é feita uma vez, pelo dono do site.</p>
+  <label>Crie a senha da equipe<input id="s1" type="password" autocomplete="new-password"></label>
+  <label>Repita a senha<input id="s2" type="password" autocomplete="new-password"></label>
+  <p>Use umas 4 palavras, com 14 letras ou mais. Anote: se esquecer, não há como recuperar.</p>
+  <label>Chave de acesso do GitHub<input id="k1" type="password" autocomplete="off"></label>
+  <details><summary>Como criar a chave</summary><ol><li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página do GitHub</a>, na conta dona do site.</li><li>Dê um nome, como “Bom Jesus”, e escolha a validade.</li><li>Em Repository access, marque <b>Only select repositories</b> e escolha <b>comercial-bom-jesus</b>.</li><li>Em Permissions, adicione <b>Contents</b> como <b>Read and write</b>.</li><li>Toque em Generate token, copie e cole no campo acima.</li></ol></details>
+  <label>Lista de produtos<textarea id="lista1" placeholder="Cole aqui a lista copiada do protótipo"></textarea></label>
+  <p id="lista1-n" aria-live="polite"></p>
+  <p class="erro" id="e-criar" role="alert" hidden></p>
+  <button class="cheio">Criar a tabela</button>
+ </form>
+</div>
+<div class="w corpo">
+ <nav id="cats" aria-label="Categorias"></nav>
+ <main id="painel" role="tabpanel">
+  <form id="acesso" novalidate hidden>
+   <h2>Liberar edição neste aparelho</h2>
+   <p>Para mudar preços, cole a chave de acesso do GitHub. É uma vez só por aparelho.</p>
+   <label>Chave de acesso<input id="k2" type="password" autocomplete="off"></label>
+   <details><summary>Como criar a chave</summary><ol><li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página do GitHub</a>, na conta dona do site.</li><li>Dê um nome, como “Bom Jesus”, e escolha a validade.</li><li>Em Repository access, marque <b>Only select repositories</b> e escolha <b>comercial-bom-jesus</b>.</li><li>Em Permissions, adicione <b>Contents</b> como <b>Read and write</b>.</li><li>Toque em Generate token, copie e cole aqui.</li></ol></details>
+   <p class="erro" id="e-acesso" role="alert" hidden></p>
+   <button class="cheio">Liberar edição</button>
+  </form>
+  <div id="editor" hidden>
+   <div class="muda" id="muda">
+    <p id="muda-txt" role="status"></p>
+    <button type="button" id="enviar" class="cheio">Tentar de novo</button>
+    <button type="button" id="desfazer-tudo">Descartar</button>
+   </div>
+   <form id="f1" novalidate>
+    <h2 id="f1-t">Adicionar produto</h2>
+    <label>Nome<input id="nome" autocomplete="off" placeholder="Ex.: Arroz Tropical 1 kg"></label>
+    <div class="dupla">
+     <label>Preço (R$)<input id="preco" inputmode="decimal" autocomplete="off" placeholder="6,75"></label>
+     <label>Unidades<input id="qtd" inputmode="numeric" value="1" autocomplete="off"></label>
+    </div>
+    <label>Categoria<select id="cat"></select></label>
+    <label id="nova-l" hidden>Nome da nova categoria<input id="nova" autocomplete="off"></label>
+    <div class="chk"><label><input type="checkbox" id="novo">Marcar como novo</label><label><input type="checkbox" id="conf">Preço a confirmar</label></div>
+    <p class="erro" id="e1" role="alert" hidden></p>
+    <div class="fim"><button class="cheio" id="salvar">Adicionar</button><button type="button" id="cancelar" hidden>Cancelar</button></div>
+   </form>
+   <form id="f2" novalidate>
+    <h2>Colar vários de uma vez</h2>
+    <p>Um produto por linha. Se o nome já existir, o preço é atualizado.</p>
+    <textarea id="lote" aria-label="Lista de produtos" placeholder="LIMPEZA&#10;Sabão em pó 5,50&#10;Detergente – R$ 3,00&#10;&#10;DOCES E CHOCOLATES&#10;Pirulito – 4 por R$ 1,00"></textarea>
+    <label>Categoria, quando a lista não disser<select id="lote-cat"></select></label>
+    <p id="previa" aria-live="polite">Cole a lista para ver o que será adicionado.</p>
+    <div class="fim"><button class="cheio" id="lote-ok" disabled>Adicionar lista</button></div>
+   </form>
+  </div>
+  <p id="info" aria-live="polite"></p>
+  <div id="lista"></div>
+  <details id="ajustes" style="margin-top:36px" hidden><summary>Senha, chave e cópia da lista</summary>
+   <form id="f-troca" novalidate>
+    <label>Nova senha da equipe<input id="n1" type="password" autocomplete="new-password"></label>
+    <label>Repita a nova senha<input id="n2" type="password" autocomplete="new-password"></label>
+    <p>Os outros aparelhos vão pedir a nova senha.</p>
+    <p class="erro" id="e-troca" role="alert" hidden></p>
+    <div class="fim"><button class="cheio">Trocar senha</button><button type="button" id="copiar">Copiar lista completa</button><button type="button" id="sair">Sair deste aparelho</button></div>
+   </form>
+  </details>
+ </main>
+</div>
+<footer class="rodape"><div class="w">Tabela de preços para uso da equipe.</div></footer>
+<div id="aviso" role="status" hidden><span></span><button type="button">Desfazer</button></div>
+
+<script src="lista.js"></script>
+<script src="cofre.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -3,12 +3,12 @@ const $ = i => document.getElementById(i), L = Lista, CHAVE = 'tabela-precos-v1'
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const soma = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 // base = última lista recebida; mud = { id: produto alterado | null se excluído } que ainda falta enviar
-let base = [], versao = 0, caixa = [], mud = {}, aba = 'produtos', cat = '', editando = null, tempo, desfaz;
-// c = { sal, chave } da senha da equipe; acesso = chave do GitHub, só em quem edita
-let c = null, acesso = '', enviando = false, denovo = false, erroEnvio = '', espera;
+let base = [], versao = 0, mud = {}, aba = 'produtos', cat = '', editando = null, tempo, desfaz;
+// acesso = chave do GitHub, só em quem edita
+let acesso = '', enviando = false, denovo = false, erroEnvio = '', espera;
 const ler = (k, d) => { try { return JSON.parse(localStorage.getItem('cbj-' + k)) ?? d; } catch (e) { return d; } };
 const por = (k, v) => { try { v == null ? localStorage.removeItem('cbj-' + k) : localStorage.setItem('cbj-' + k, JSON.stringify(v)); } catch (e) {} };
-const TEXTO = { rede: 'Sem conexão com o GitHub. Verifique a internet.', acesso: 'O GitHub recusou a chave de acesso. Ela pode ter vencido, estar incompleta ou sem permissão de escrita em Contents.', senha: 'Senha incorreta.' };
+const TEXTO = { rede: 'Sem conexão com o GitHub. Verifique a internet.', acesso: 'O GitHub recusou a chave de acesso. Ela pode ter vencido, estar incompleta ou sem permissão de escrita em Contents.' };
 const texto = e => TEXTO[e.message] || 'Algo deu errado. Tente de novo.';
 
 function produtos() {
@@ -28,43 +28,35 @@ function aplicar(novas, msg) {
 function mudar(novas) { mud = { ...mud, ...novas }; por('mud', mud); tudo(); clearTimeout(espera); espera = setTimeout(enviar, 1200); }
 
 const juntar = (lista, m) => { const r = new Map(lista.map(p => [p.id, p])); for (const id in m) m[id] ? r.set(id, m[id]) : r.delete(id); return [...r.values()]; };
-function receber(pacote, cofre, cx) { base = cofre.lista; versao = pacote.v; caixa = cx; por('copia2', { pacote, caixa }); }
-const abrirTudo = async (r, k) => Cofre.juntarCaixa(await Cofre.abrir(r.pacote, k), r.caixa);
-// Junta as alterações à lista mais nova do GitHub e grava. nova = { sal, chave } quando troca a senha.
-async function gravar(nova, sempre) {
+function receber(r) { base = r.lista; versao = r.v; por('copia', { v: r.v, lista: r.lista }); }
+// Junta as alterações à lista mais nova do GitHub e grava. sempre = grava mesmo sem mudança, para testar a chave.
+async function gravar(sempre) {
   for (let i = 0; i < 5; i++) {
-    const m = { ...mud }, r = await Cofre.buscar(acesso, true); if (!r) throw new Error('rede');
-    const velho = await Cofre.abrir(r.pacote, c), junto = await Cofre.juntarCaixa(velho, r.caixa), cofre = { ...junto, lista: juntar(junto.lista, m) };
-    let pacote = r.pacote;
-    if (nova || sempre || !r.pacote.pub || JSON.stringify(cofre) !== JSON.stringify(velho)) {
-      pacote = await Cofre.fechar(cofre, nova || c, r.pacote.v, r.pacote.pub);
-      if (!await Cofre.gravar(pacote, r.sha, acesso)) { await new Promise(f => setTimeout(f, 400 * (i + 1))); continue; }
+    const m = { ...mud }, r = await Git.buscar(acesso, true), nova = { v: r.v, lista: juntar(r.lista, m) };
+    if (sempre || JSON.stringify(nova.lista) !== JSON.stringify(r.lista)) {
+      nova.v = Math.max(Date.now(), r.v + 1);
+      if (!await Git.gravar(nova, r.sha, acesso)) { await new Promise(f => setTimeout(f, 400 * (i + 1))); continue; }
     }
-    if (nova) { c = nova; por('c', c); }
-    receber(pacote, cofre, r.caixa);
+    receber(nova);
     for (const id in m) if (mud[id] === m[id]) delete mud[id];
     por('mud', mud); return;
   }
   throw new Error('rede');
 }
 async function enviar() {
-  if (!acesso || !c || !Object.keys(mud).length) return;
+  if (!acesso || !Object.keys(mud).length) return;
   if (enviando) { denovo = true; return; }
   enviando = true; erroEnvio = ''; estado();
-  try { await gravar(); } catch (e) { if (e.message === 'senha') trancar('A senha da equipe mudou. Entre com a nova.'); else erroEnvio = texto(e); }
+  try { await gravar(); } catch (e) { erroEnvio = texto(e); }
   enviando = false; tudo();
   if (denovo) { denovo = false; if (!erroEnvio) enviar(); }
 }
 async function atualizar() {
-  if (!c || enviando) return;
+  if (enviando) return;
   try {
-    const r = await Cofre.buscar(acesso).catch(e => { if (e.message === 'acesso') return Cofre.buscar(''); throw e; });
-    if (!r || !c || enviando || r.pacote.v < versao || r.caixa.length < caixa.length) return;
-    // aparelho que edita cria a chave pública se a lista for de antes da caixa de entrada
-    if (acesso && !r.pacote.pub) { enviando = true; try { await gravar(); } catch (e) {} enviando = false; tudo(); return; }
-    if (r.pacote.v === versao && r.caixa.length === caixa.length) return;
-    receber(r.pacote, await abrirTudo(r, c), r.caixa); tudo();
-  } catch (e) { if (e.message === 'senha') trancar('A senha da equipe mudou. Entre com a nova.'); }
+    const r = await Git.buscar(acesso).catch(() => Git.buscar(''));
+    if (!enviando && r.v > versao) { receber(r); tudo(); }
+  } catch (e) { if (!versao) $('lista').innerHTML = `<div class="vazio"><h2>Não foi possível carregar</h2><p>${esc(texto(e))}</p><button type="button" class="cheio" data-recarrega>Tentar de novo</button></div>`; }
 }
 function estado() {
   const n = Object.keys(mud).length;
@@ -102,7 +94,6 @@ function desenhar() {
   }).join('') || (!ps.length ? '<div class="vazio"><h2>A lista ainda está vazia</h2><p>Os produtos aparecem aqui assim que forem adicionados.</p></div>' : '') || `<div class="vazio"><h2>Nenhum produto encontrado</h2><p>Tente outra palavra ou só o começo do nome.</p><button type="button" class="cheio" data-tudo>Ver todos os produtos</button></div>`;
 }
 function tudo() {
-  if (!c) return;
   const ed = aba === 'editar', pode = ed && !!acesso;
   for (const a of ['produtos', 'editar']) $('aba-' + a).setAttribute('aria-selected', a === aba);
   $('editor').hidden = !pode; $('ajustes').hidden = !pode; $('acesso').hidden = !ed || pode; estado();
@@ -178,59 +169,18 @@ $('copiar').onclick = async () => {
 $('enviar').onclick = enviar;
 $('desfazer-tudo').onclick = () => { mud = {}; erroEnvio = ''; por('mud', mud); limparForm(); tudo(); avisar('Alterações descartadas'); };
 
-// ---- entrada, primeira configuração, chave e senha ----
-function erro(id, msg) { $(id).hidden = !msg; $(id).textContent = msg || ''; return !!msg; }
-function tela(qual) {
-  document.body.classList.toggle('trancado', !!qual); $('entrada').hidden = !qual;
-  for (const i of ['carregando', 'f-senha', 'f-criar']) $(i).hidden = i !== qual;
-}
-function trancar(msg) { c = null; base = []; versao = 0; caixa = []; por('c'); por('copia'); por('copia2'); $('lista').textContent = ''; tela('f-senha'); erro('e-senha', msg); }
-async function ocupado(form, faz, ondeErro) {
-  const b = form.querySelector('button.cheio'); if (b.disabled) return;
-  const t = b.textContent; b.disabled = true; b.textContent = 'Aguarde…'; erro(ondeErro);
-  try { await faz(); } catch (e) { erro(ondeErro, e.aviso || texto(e)); }
-  b.disabled = false; b.textContent = t;
-}
-const parar = msg => { const e = new Error('aviso'); e.aviso = msg; throw e; };
-function conferir(a, b) {
-  if ([...$(a).value.trim()].length < 14) parar('A senha precisa ter 14 letras ou mais.');
-  if ($(a).value.trim() !== $(b).value.trim()) parar('As duas senhas não estão iguais.');
-}
-async function chaveNova(senha) { const sal = Cofre.novoSal(); return { sal, chave: await Cofre.derivar(senha, sal) }; }
-function abrirSite() { tela(''); tudo(); if (Object.keys(mud).length) enviar(); }
-
-$('f-senha').onsubmit = e => { e.preventDefault(); ocupado(e.target, async () => {
-  const r = await Cofre.buscar(''); if (!r) return tela('f-criar');
-  const k = { sal: r.pacote.sal, chave: await Cofre.derivar($('senha').value, r.pacote.sal) };
-  const cofre = await abrirTudo(r, k);
-  c = k; por('c', c); receber(r.pacote, cofre, r.caixa); $('senha').value = ''; abrirSite();
-}, 'e-senha'); };
-$('lista1').oninput = () => { const r = L.ler($('lista1').value, 'Mercearia');
-  $('lista1-n').textContent = $('lista1').value.trim() ? soma(r.itens.length, 'produto lido', 'produtos lidos') + (r.erros.length ? `. Sem preço, ficam de fora: ${r.erros.slice(0, 4).join('; ')}` : '') + '.' : ''; };
-$('f-criar').onsubmit = e => { e.preventDefault(); ocupado(e.target, async () => {
-  conferir('s1', 's2'); const k = $('k1').value.trim(); if (!k) parar('Cole a chave de acesso do GitHub.');
-  const lista = juntar([], Object.fromEntries(L.ler($('lista1').value, 'Mercearia').itens.map(p => [p.id, p])));
-  if (await Cofre.buscar(k, true)) { tela('f-senha'); return; }
-  const nova = await chaveNova($('s1').value), cofre = { lista, feitos: [], priv: '' }, pacote = await Cofre.fechar(cofre, nova);
-  if (!await Cofre.gravar(pacote, null, k)) throw new Error('rede');
-  c = nova; acesso = k; por('c', c); por('acesso', acesso); receber(pacote, cofre, []);
-  for (const i of ['s1', 's2', 'k1', 'lista1']) $(i).value = '';
-  abrirSite(); avisar(lista.length ? `Tabela criada com ${soma(lista.length, 'produto', 'produtos')}` : 'Tabela criada. Avise o Claude para colocar os produtos.'); atualizar();
-}, 'e-criar'); };
-$('acesso').onsubmit = e => { e.preventDefault(); ocupado(e.target, async () => {
-  const antes = acesso; acesso = $('k2').value.trim(); if (!acesso) parar('Cole a chave de acesso.');
-  enviando = true;
-  try { await gravar(null, true); } catch (x) { acesso = antes; throw x; } finally { enviando = false; }
-  por('acesso', acesso); $('k2').value = ''; tudo(); avisar('Edição liberada neste aparelho');
-}, 'e-acesso'); };
-$('f-troca').onsubmit = e => { e.preventDefault(); ocupado(e.target, async () => {
-  conferir('n1', 'n2'); if (enviando) parar('Espere terminar de salvar.');
-  enviando = true; try { await gravar(await chaveNova($('n1').value)); } finally { enviando = false; }
-  $('n1').value = $('n2').value = ''; tudo(); avisar('Senha trocada');
-}, 'e-troca'); };
+// ---- chave de acesso ----
+$('acesso').onsubmit = async e => {
+  e.preventDefault(); const b = e.target.querySelector('button.cheio'), k = $('k2').value.trim(), diz = m => { $('e-acesso').hidden = !m; $('e-acesso').textContent = m; };
+  if (!k) return diz('Cole a chave de acesso.');
+  if (enviando) return;
+  b.disabled = enviando = true; b.textContent = 'Aguarde…'; diz(''); acesso = k;
+  try { await gravar(true); por('acesso', k); $('k2').value = ''; avisar('Edição liberada neste aparelho'); } catch (x) { acesso = ''; diz(texto(x)); }
+  b.disabled = enviando = false; b.textContent = 'Liberar edição'; tudo();
+};
 $('sair').onclick = () => {
   if (Object.keys(mud).length) return avisar('Ainda há alterações para salvar');
-  acesso = ''; por('acesso'); por('mud'); limparForm(); irPara('produtos'); trancar();
+  acesso = ''; por('acesso'); limparForm(); irPara('produtos'); avisar('Chave retirada');
 };
 $('aviso').lastChild.onclick = () => { $('aviso').hidden = true; desfaz && desfaz(); };
 
@@ -250,6 +200,7 @@ $('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 $('lista').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ed) editar(b.dataset.ed);
+  else if ('recarrega' in b.dataset) { $('lista').textContent = 'Carregando…'; atualizar(); }
   else if (b.dataset.ex) { const p = produtos().find(x => x.id === b.dataset.ex); if (editando === p.id) limparForm(); aplicar({ [p.id]: null }, `${p.nome} excluído`); }
   else { $('q').value = ''; cat = ''; desenhar(); }
 };
@@ -258,13 +209,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { at
 addEventListener('online', () => { atualizar(); enviar(); });
 setInterval(() => { if (!document.hidden) atualizar(); }, 180000);
 
-(async () => {
-  aba = location.hash === '#editar' ? 'editar' : 'produtos';
-  c = ler('c', null); acesso = ler('acesso', ''); mud = ler('mud', {});
-  const copia = ler('copia2', null);
-  if (c && copia) try { receber(copia.pacote, await abrirTudo(copia, c), copia.caixa); abrirSite(); atualizar(); return; } catch (e) {}
-  c = null; tela('carregando');
-  try { tela(await Cofre.buscar('') ? 'f-senha' : 'f-criar'); }
-  catch (e) { $('carregando').textContent = texto(e) + ' Depois abra a página de novo.'; }
-})();
+aba = location.hash === '#editar' ? 'editar' : 'produtos'; acesso = ler('acesso', ''); mud = ler('mud', {});
+const copia = ler('copia', null);
+if (copia) { receber(copia); tudo(); } else { tudo(); $('lista').textContent = 'Carregando…'; }
+atualizar().then(enviar);
 }

@@ -1,5 +1,5 @@
 {
- "v": 1798045860137,
+ "v": 1798045914580,
  "lista": [
   {
    "id": "acucar-kg",
@@ -41,8 +41,7 @@
    "id": "canjica-branca",
    "nome": "Canjica branca",
    "cat": "Mercearia",
-   "preco": 6,
-   "novo": true
+   "preco": 6
   },
   {
    "id": "carne-em-conserva-anglo",

@@ -3,7 +3,7 @@ const $ = i => document.getElementById(i), L = Lista, CHAVE = 'tabela-precos-v1'
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const soma = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 // base = última lista recebida; mud = { id: produto alterado | null se excluído } que ainda falta enviar
-let base = [], versao = 0, mud = {}, aba = 'produtos', cat = '', editando = null, tempo, desfaz;
+let base = [], versao = 0, caixa = [], mud = {}, aba = 'produtos', cat = '', editando = null, tempo, desfaz;
 // c = { sal, chave } da senha da equipe; acesso = chave do GitHub, só em quem edita
 let c = null, acesso = '', enviando = false, denovo = false, erroEnvio = '', espera;
 const ler = (k, d) => { try { return JSON.parse(localStorage.getItem('cbj-' + k)) ?? d; } catch (e) { return d; } };
@@ -28,19 +28,20 @@ function aplicar(novas, msg) {
 function mudar(novas) { mud = { ...mud, ...novas }; por('mud', mud); tudo(); clearTimeout(espera); espera = setTimeout(enviar, 1200); }
 
 const juntar = (lista, m) => { const r = new Map(lista.map(p => [p.id, p])); for (const id in m) m[id] ? r.set(id, m[id]) : r.delete(id); return [...r.values()]; };
-function receber(pacote, lista) { base = lista; versao = pacote.v; por('copia', pacote); }
+function receber(pacote, cofre, cx) { base = cofre.lista; versao = pacote.v; caixa = cx; por('copia2', { pacote, caixa }); }
+const abrirTudo = async (r, k) => Cofre.juntarCaixa(await Cofre.abrir(r.pacote, k), r.caixa);
 // Junta as alterações à lista mais nova do GitHub e grava. nova = { sal, chave } quando troca a senha.
 async function gravar(nova, sempre) {
   for (let i = 0; i < 5; i++) {
     const m = { ...mud }, r = await Cofre.buscar(acesso, true); if (!r) throw new Error('rede');
-    const velha = await Cofre.abrir(r.pacote, c), lista = juntar(velha, m);
+    const velho = await Cofre.abrir(r.pacote, c), junto = await Cofre.juntarCaixa(velho, r.caixa), cofre = { ...junto, lista: juntar(junto.lista, m) };
     let pacote = r.pacote;
-    if (nova || sempre || JSON.stringify(lista) !== JSON.stringify(velha)) {
-      pacote = await Cofre.fechar(lista, nova || c, r.pacote.v);
+    if (nova || sempre || !r.pacote.pub || JSON.stringify(cofre) !== JSON.stringify(velho)) {
+      pacote = await Cofre.fechar(cofre, nova || c, r.pacote.v, r.pacote.pub);
       if (!await Cofre.gravar(pacote, r.sha, acesso)) { await new Promise(f => setTimeout(f, 400 * (i + 1))); continue; }
     }
     if (nova) { c = nova; por('c', c); }
-    receber(pacote, lista);
+    receber(pacote, cofre, r.caixa);
     for (const id in m) if (mud[id] === m[id]) delete mud[id];
     por('mud', mud); return;
   }
@@ -58,8 +59,11 @@ async function atualizar() {
   if (!c || enviando) return;
   try {
     const r = await Cofre.buscar(acesso).catch(e => { if (e.message === 'acesso') return Cofre.buscar(''); throw e; });
-    if (!r || !c || enviando || r.pacote.v <= versao) return;
-    receber(r.pacote, await Cofre.abrir(r.pacote, c)); tudo();
+    if (!r || !c || enviando || r.pacote.v < versao || r.caixa.length < caixa.length) return;
+    // aparelho que edita cria a chave pública se a lista for de antes da caixa de entrada
+    if (acesso && !r.pacote.pub) { enviando = true; try { await gravar(); } catch (e) {} enviando = false; tudo(); return; }
+    if (r.pacote.v === versao && r.caixa.length === caixa.length) return;
+    receber(r.pacote, await abrirTudo(r, c), r.caixa); tudo();
   } catch (e) { if (e.message === 'senha') trancar('A senha da equipe mudou. Entre com a nova.'); }
 }
 function estado() {
@@ -95,7 +99,7 @@ function desenhar() {
   $('lista').innerHTML = cs.map(c => {
     const v = vis.filter(p => p.cat === c).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
     return v.length ? `<section class="cat"><h2>${esc(c)}</h2><ul>${v.map(p => `<li><span class="nome">${destaque(p.nome, termos)}${p.novo ? '<span class="tag">Novo</span>' : ''}${p.confirmar ? '<span class="tag conf">A confirmar</span>' : ''}</span><span class="preco">${p.qtd ? `<small>${+p.qtd} por</small>` : ''}${L.reais(+p.preco)}</span>${ed ? `<span class="acoes"><button type="button" data-ed="${esc(p.id)}" aria-label="Editar ${esc(p.nome)}">Editar</button><button type="button" class="excluir" data-ex="${esc(p.id)}" aria-label="Excluir ${esc(p.nome)}">Excluir</button></span>` : ''}</li>`).join('')}</ul></section>` : '';
-  }).join('') || `<div class="vazio"><h2>Nenhum produto encontrado</h2><p>Tente outra palavra ou só o começo do nome.</p><button type="button" class="cheio" data-tudo>Ver todos os produtos</button></div>`;
+  }).join('') || (!ps.length ? '<div class="vazio"><h2>A lista ainda está vazia</h2><p>Os produtos aparecem aqui assim que forem adicionados.</p></div>' : '') || `<div class="vazio"><h2>Nenhum produto encontrado</h2><p>Tente outra palavra ou só o começo do nome.</p><button type="button" class="cheio" data-tudo>Ver todos os produtos</button></div>`;
 }
 function tudo() {
   if (!c) return;
@@ -180,7 +184,7 @@ function tela(qual) {
   document.body.classList.toggle('trancado', !!qual); $('entrada').hidden = !qual;
   for (const i of ['carregando', 'f-senha', 'f-criar']) $(i).hidden = i !== qual;
 }
-function trancar(msg) { c = null; base = []; versao = 0; por('c'); por('copia'); $('lista').textContent = ''; tela('f-senha'); erro('e-senha', msg); }
+function trancar(msg) { c = null; base = []; versao = 0; caixa = []; por('c'); por('copia'); por('copia2'); $('lista').textContent = ''; tela('f-senha'); erro('e-senha', msg); }
 async function ocupado(form, faz, ondeErro) {
   const b = form.querySelector('button.cheio'); if (b.disabled) return;
   const t = b.textContent; b.disabled = true; b.textContent = 'Aguarde…'; erro(ondeErro);
@@ -198,21 +202,20 @@ function abrirSite() { tela(''); tudo(); if (Object.keys(mud).length) enviar(); 
 $('f-senha').onsubmit = e => { e.preventDefault(); ocupado(e.target, async () => {
   const r = await Cofre.buscar(''); if (!r) return tela('f-criar');
   const k = { sal: r.pacote.sal, chave: await Cofre.derivar($('senha').value, r.pacote.sal) };
-  const lista = await Cofre.abrir(r.pacote, k);
-  c = k; por('c', c); receber(r.pacote, lista); $('senha').value = ''; abrirSite();
+  const cofre = await abrirTudo(r, k);
+  c = k; por('c', c); receber(r.pacote, cofre, r.caixa); $('senha').value = ''; abrirSite();
 }, 'e-senha'); };
 $('lista1').oninput = () => { const r = L.ler($('lista1').value, 'Mercearia');
   $('lista1-n').textContent = $('lista1').value.trim() ? soma(r.itens.length, 'produto lido', 'produtos lidos') + (r.erros.length ? `. Sem preço, ficam de fora: ${r.erros.slice(0, 4).join('; ')}` : '') + '.' : ''; };
 $('f-criar').onsubmit = e => { e.preventDefault(); ocupado(e.target, async () => {
   conferir('s1', 's2'); const k = $('k1').value.trim(); if (!k) parar('Cole a chave de acesso do GitHub.');
   const lista = juntar([], Object.fromEntries(L.ler($('lista1').value, 'Mercearia').itens.map(p => [p.id, p])));
-  if (!lista.length) parar('Cole a lista de produtos.');
   if (await Cofre.buscar(k, true)) { tela('f-senha'); return; }
-  const nova = await chaveNova($('s1').value), pacote = await Cofre.fechar(lista, nova);
+  const nova = await chaveNova($('s1').value), cofre = { lista, feitos: [], priv: '' }, pacote = await Cofre.fechar(cofre, nova);
   if (!await Cofre.gravar(pacote, null, k)) throw new Error('rede');
-  c = nova; acesso = k; por('c', c); por('acesso', acesso); receber(pacote, lista);
+  c = nova; acesso = k; por('c', c); por('acesso', acesso); receber(pacote, cofre, []);
   for (const i of ['s1', 's2', 'k1', 'lista1']) $(i).value = '';
-  abrirSite(); avisar(`Tabela criada com ${soma(lista.length, 'produto', 'produtos')}`);
+  abrirSite(); avisar(lista.length ? `Tabela criada com ${soma(lista.length, 'produto', 'produtos')}` : 'Tabela criada. Avise o Claude para colocar os produtos.'); atualizar();
 }, 'e-criar'); };
 $('acesso').onsubmit = e => { e.preventDefault(); ocupado(e.target, async () => {
   const antes = acesso; acesso = $('k2').value.trim(); if (!acesso) parar('Cole a chave de acesso.');
@@ -258,8 +261,8 @@ setInterval(() => { if (!document.hidden) atualizar(); }, 180000);
 (async () => {
   aba = location.hash === '#editar' ? 'editar' : 'produtos';
   c = ler('c', null); acesso = ler('acesso', ''); mud = ler('mud', {});
-  const copia = ler('copia', null);
-  if (c && copia) try { receber(copia, await Cofre.abrir(copia, c)); abrirSite(); atualizar(); return; } catch (e) {}
+  const copia = ler('copia2', null);
+  if (c && copia) try { receber(copia.pacote, await abrirTudo(copia, c), copia.caixa); abrirSite(); atualizar(); return; } catch (e) {}
   c = null; tela('carregando');
   try { tela(await Cofre.buscar('') ? 'f-senha' : 'f-criar'); }
   catch (e) { $('carregando').textContent = texto(e) + ' Depois abra a página de novo.'; }

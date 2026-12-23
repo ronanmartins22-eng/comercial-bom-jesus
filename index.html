@@ -135,7 +135,7 @@ details{border:1.5px solid var(--linha);border-radius:16px;padding:0 20px}summar
   <p>Use umas 4 palavras, com 14 letras ou mais. Anote: se esquecer, não há como recuperar.</p>
   <label>Chave de acesso do GitHub<input id="k1" type="password" autocomplete="off"></label>
   <details><summary>Como criar a chave</summary><ol><li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página do GitHub</a>, na conta dona do site.</li><li>Dê um nome, como “Bom Jesus”, e escolha a validade.</li><li>Em Repository access, marque <b>Only select repositories</b> e escolha <b>comercial-bom-jesus</b>.</li><li>Em Permissions, adicione <b>Contents</b> como <b>Read and write</b>.</li><li>Toque em Generate token, copie e cole no campo acima.</li></ol></details>
-  <label>Lista de produtos<textarea id="lista1" placeholder="Cole aqui a lista copiada do protótipo"></textarea></label>
+  <details><summary>Colar uma lista agora (opcional)</summary><textarea id="lista1" aria-label="Lista de produtos" style="margin:0 0 16px"></textarea></details>
   <p id="lista1-n" aria-live="polite"></p>
   <p class="erro" id="e-criar" role="alert" hidden></p>
   <button class="cheio">Criar a tabela</button>

@@ -102,7 +102,14 @@ function tudo() {
   $('nova-l').hidden = $('cat').value !== '+';
   desenhar(); previa();
 }
-function irPara(a) { aba = a; if (location.hash.slice(1) !== a) history.replaceState(null, '', '#' + a); tudo(); }
+// O link da equipe é .../#equipe=CHAVE. O endereço fica como está, para o ícone na tela de início do celular levar a chave junto.
+const doLink = () => (location.hash.match(/^#equipe=([\w-]+)$/) || [])[1];
+function usarLink() {
+  if (!doLink()) return;
+  acesso = doLink(); por('acesso', acesso);
+  const m = document.querySelector('link[rel=manifest]'); if (m) m.remove(); // sem ele, o iPhone usa o endereço atual no ícone
+}
+function irPara(a) { aba = a; if (!doLink() && location.hash.slice(1) !== a) history.replaceState(null, '', '#' + a); tudo(); }
 
 function limparForm() {
   editando = null; $('nome').value = $('preco').value = $('nova').value = ''; $('qtd').value = 1; $('promo').checked = false;
@@ -172,20 +179,23 @@ $('desfazer-tudo').onclick = () => { mud = {}; erroEnvio = ''; por('mud', mud); 
 // ---- chave de acesso ----
 $('acesso').onsubmit = async e => {
   e.preventDefault(); const b = e.target.querySelector('button.cheio'), k = $('k2').value.trim(), diz = m => { $('e-acesso').hidden = !m; $('e-acesso').textContent = m; };
-  if (!k) return diz('Cole a chave de acesso.');
+  if (!k) return diz('Cole a chave do GitHub.');
   if (enviando) return;
   b.disabled = enviando = true; b.textContent = 'Aguarde…'; diz(''); acesso = k;
-  try { await gravar(true); por('acesso', k); $('k2').value = ''; avisar('Edição liberada neste aparelho'); } catch (x) { acesso = ''; diz(texto(x)); }
-  b.disabled = enviando = false; b.textContent = 'Liberar edição'; tudo();
+  try { await gravar(true); por('acesso', k); $('k2').value = ''; avisar('Pronto. Agora toque em Copiar link da equipe'); } catch (x) { acesso = ''; diz(texto(x)); }
+  b.disabled = enviando = false; b.textContent = 'Criar link'; tudo();
+};
+$('link').onclick = async () => {
+  try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#equipe=${acesso}`); avisar('Link da equipe copiado'); } catch (e) { avisar('Não foi possível copiar'); }
 };
 $('sair').onclick = () => {
   if (Object.keys(mud).length) return avisar('Ainda há alterações para salvar');
-  acesso = ''; por('acesso'); limparForm(); irPara('produtos'); avisar('Chave retirada');
+  acesso = ''; por('acesso'); history.replaceState(null, '', location.pathname); limparForm(); irPara('produtos'); avisar('Chave retirada');
 };
 $('aviso').lastChild.onclick = () => { $('aviso').hidden = true; desfaz && desfaz(); };
 
 $('aba-produtos').onclick = () => irPara('produtos'); $('aba-editar').onclick = () => irPara('editar');
-addEventListener('hashchange', () => irPara(location.hash === '#editar' ? 'editar' : 'produtos'));
+addEventListener('hashchange', () => { usarLink(); irPara(location.hash === '#editar' ? 'editar' : 'produtos'); });
 $('q').oninput = () => { cat = ''; desenhar(); subir(); };
 $('q').onkeydown = e => { if (e.key === 'Enter') $('q').blur(); if (e.key === 'Escape') { $('q').value = ''; desenhar(); } };
 $('limpar').onclick = () => { $('q').value = ''; desenhar(); $('q').focus(); };
@@ -209,7 +219,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { at
 addEventListener('online', () => { atualizar(); enviar(); });
 setInterval(() => { if (!document.hidden) atualizar(); }, 180000);
 
-aba = location.hash === '#editar' ? 'editar' : 'produtos'; acesso = ler('acesso', ''); mud = ler('mud', {});
+aba = location.hash === '#editar' ? 'editar' : 'produtos'; acesso = ler('acesso', ''); usarLink(); mud = ler('mud', {});
 const copia = ler('copia', null);
 if (copia) { receber(copia); tudo(); } else { tudo(); $('lista').textContent = 'Carregando…'; }
 atualizar().then(enviar);

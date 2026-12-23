@@ -7,6 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
 <meta name="apple-mobile-web-app-title" content="Bom Jesus">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -116,16 +117,18 @@ details{border:1.5px solid var(--linha);border-radius:16px;padding:0 20px}summar
  <nav id="cats" aria-label="Categorias"></nav>
  <main id="painel" role="tabpanel">
   <form id="acesso" novalidate hidden>
-   <h2>Liberar edição neste aparelho</h2>
-   <p>Para mudar preços, cole a chave de acesso do GitHub. É uma vez só por aparelho.</p>
-   <label>Chave de acesso<input id="k2" type="password" autocomplete="off"></label>
-   <details><summary>Como criar a chave</summary><ol><li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página do GitHub</a>, na conta dona do site.</li><li>Dê um nome, como “Bom Jesus”, e escolha a validade.</li><li>Em Repository access, marque <b>Only select repositories</b> e escolha <b>comercial-bom-jesus</b>.</li><li>Em Permissions, adicione <b>Contents</b> como <b>Read and write</b>.</li><li>Toque em Generate token, copie e cole aqui.</li></ol></details>
-   <p class="erro" id="e-acesso" role="alert" hidden></p>
-   <button class="cheio">Liberar edição</button>
+   <h2>Abra pelo link da equipe</h2>
+   <p>Para mudar preços, abra o site pelo link da equipe. Peça a quem cuida do site.</p>
+   <details><summary>Sou o dono: criar o link da equipe</summary><ol><li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página do GitHub</a>, na conta dona do site.</li><li>Dê um nome, como “Bom Jesus”, e em Expiration escolha <b>No expiration</b>.</li><li>Em Repository access, marque <b>Only select repositories</b> e escolha <b>comercial-bom-jesus</b>.</li><li>Em Permissions, adicione <b>Contents</b> como <b>Read and write</b>.</li><li>Toque em Generate token, copie e cole no campo abaixo.</li></ol>
+    <label>Chave do GitHub<input id="k2" type="password" autocomplete="off"></label>
+    <p class="erro" id="e-acesso" role="alert" hidden></p>
+    <p style="padding:14px 0 18px"><button class="cheio">Criar link</button></p>
+   </details>
   </form>
   <div id="editor" hidden>
    <div class="muda" id="muda">
     <p id="muda-txt" role="status"></p>
+    <button type="button" id="link">Copiar link da equipe</button>
     <button type="button" id="enviar" class="cheio">Tentar de novo</button>
     <button type="button" id="desfazer-tudo">Descartar</button>
    </div>
@@ -153,14 +156,14 @@ details{border:1.5px solid var(--linha);border-radius:16px;padding:0 20px}summar
   </div>
   <p id="info" aria-live="polite"></p>
   <div id="lista"></div>
-  <p id="ajustes" style="margin-top:36px" hidden><button type="button" id="copiar">Copiar lista completa</button> <button type="button" id="sair">Tirar a chave deste aparelho</button></p>
+  <p id="ajustes" style="margin-top:36px" hidden><button type="button" id="copiar">Copiar lista completa</button> <button type="button" id="sair">Parar de editar neste aparelho</button></p>
  </main>
 </div>
 <footer class="rodape"><div class="w">Tabela de preços para uso da equipe.</div></footer>
 <div id="aviso" role="status" hidden><span></span><button type="button">Desfazer</button></div>
 
-<script src="lista.js?v=2"></script>
-<script src="github.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="lista.js?v=3"></script>
+<script src="github.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

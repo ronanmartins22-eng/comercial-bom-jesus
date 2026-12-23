@@ -90,7 +90,7 @@ function desenhar() {
   $('lista').className = ed ? 'ed' : '';
   $('lista').innerHTML = cs.map(c => {
     const v = vis.filter(p => p.cat === c).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
-    return v.length ? `<section class="cat"><h2>${esc(c)}</h2><ul>${v.map(p => `<li><span class="nome">${destaque(p.nome, termos)}${p.novo ? '<span class="tag">Novo</span>' : ''}${p.confirmar ? '<span class="tag conf">A confirmar</span>' : ''}</span><span class="preco">${p.qtd ? `<small>${+p.qtd} por</small>` : ''}${L.reais(+p.preco)}</span>${ed ? `<span class="acoes"><button type="button" data-ed="${esc(p.id)}" aria-label="Editar ${esc(p.nome)}">Editar</button><button type="button" class="excluir" data-ex="${esc(p.id)}" aria-label="Excluir ${esc(p.nome)}">Excluir</button></span>` : ''}</li>`).join('')}</ul></section>` : '';
+    return v.length ? `<section class="cat"><h2>${esc(c)}</h2><ul>${v.map(p => `<li><span class="nome">${destaque(p.nome, termos)}${p.promo ? '<span class="tag">Promoção</span>' : ''}</span><span class="preco">${p.qtd ? `<small>${+p.qtd} por</small>` : ''}${L.reais(+p.preco)}</span>${ed ? `<span class="acoes"><button type="button" data-ed="${esc(p.id)}" aria-label="Editar ${esc(p.nome)}">Editar</button><button type="button" class="excluir" data-ex="${esc(p.id)}" aria-label="Excluir ${esc(p.nome)}">Excluir</button></span>` : ''}</li>`).join('')}</ul></section>` : '';
   }).join('') || (!ps.length ? '<div class="vazio"><h2>A lista ainda está vazia</h2><p>Os produtos aparecem aqui assim que forem adicionados.</p></div>' : '') || `<div class="vazio"><h2>Nenhum produto encontrado</h2><p>Tente outra palavra ou só o começo do nome.</p><button type="button" class="cheio" data-tudo>Ver todos os produtos</button></div>`;
 }
 function tudo() {
@@ -105,14 +105,14 @@ function tudo() {
 function irPara(a) { aba = a; if (location.hash.slice(1) !== a) history.replaceState(null, '', '#' + a); tudo(); }
 
 function limparForm() {
-  editando = null; $('nome').value = $('preco').value = $('nova').value = ''; $('qtd').value = 1; $('novo').checked = $('conf').checked = false;
+  editando = null; $('nome').value = $('preco').value = $('nova').value = ''; $('qtd').value = 1; $('promo').checked = false;
   $('f1-t').textContent = 'Adicionar produto'; $('salvar').textContent = 'Adicionar'; $('cancelar').hidden = true; $('e1').hidden = true;
 }
 function editar(id) {
   const p = produtos().find(x => x.id === id); if (!p) return;
   limparForm(); editando = id;
   $('nome').value = p.nome; $('preco').value = L.reais(p.preco).slice(3); $('qtd').value = p.qtd || 1; $('cat').value = p.cat; $('nova-l').hidden = true;
-  $('novo').checked = !!p.novo; $('conf').checked = !!p.confirmar;
+  $('promo').checked = !!p.promo;
   $('f1-t').textContent = 'Editar produto'; $('salvar').textContent = 'Salvar'; $('cancelar').hidden = false;
   const y = $('f1').getBoundingClientRect().top + scrollY - 120;
   scrollTo(0, Math.max(0, y)); $('preco').focus({ preventScroll: true }); $('preco').select();
@@ -127,7 +127,7 @@ $('f1').onsubmit = e => {
   $('e1').hidden = !erro;
   if (erro) { $('e1').textContent = erro[1]; $(erro[0]).focus(); return; }
   c = ps.map(p => p.cat).find(x => L.limpa(x) === L.limpa(c)) || c;
-  const p = { id, nome, cat: c, preco }; if (qtd > 1) p.qtd = qtd; if ($('novo').checked) p.novo = true; if ($('conf').checked) p.confirmar = true;
+  const p = { id, nome, cat: c, preco }; if (qtd > 1) p.qtd = qtd; if ($('promo').checked) p.promo = true;
   const velho = editando, m = { [id]: p }; if (velho && velho !== id) m[velho] = null;
   limparForm(); aplicar(m, `${nome} ${velho ? 'atualizado' : 'adicionado'}`); $('cat').value = c; $('nova-l').hidden = true;
   if (!velho) $('nome').focus({ preventScroll: true });

@@ -33,17 +33,15 @@ h1{font-size:clamp(32px,5vw,48px)}
 .abas{display:flex;gap:4px;background:var(--fundo);padding:4px;border-radius:13px}
 .abas button{background:none;color:#fff}
 .abas button[aria-selected=true]{background:#fff;color:var(--fundo)}
-.fixo{position:sticky;top:0;z-index:5;pointer-events:none}
-.fixo>.barra{background:var(--verde);padding-block:14px 12px;pointer-events:auto}
-/* toldo da mercearia */
-.toldo{height:26px;filter:drop-shadow(0 3px 3px #064d2540);background:repeat-x center top/64px 26px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 26'%3E%3Cpath fill='%230b7a3b' d='M0 0h32v10a16 16 0 0 1-32 0z'/%3E%3Cpath fill='%23fff' d='M32 0h32v10a16 16 0 0 1-32 0z'/%3E%3C/svg%3E")}
+.fixo{position:sticky;top:0;z-index:5}
+.fixo>.barra{background:var(--verde);padding-block:14px 16px}
 .busca{position:relative}
-.busca svg{position:absolute;left:18px;top:17px;width:24px;height:24px;stroke:var(--verde);fill:none;stroke-width:2.6;stroke-linecap:round;pointer-events:none}
-#q{width:100%;height:58px;border:0;border-radius:14px;background:#fff;padding:0 60px 0 54px;font-size:20px;-webkit-appearance:none}
-#q::placeholder{color:var(--mudo);opacity:1}#q::-webkit-search-cancel-button{display:none}
+.busca svg{position:absolute;left:18px;top:17px;width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;pointer-events:none}
+#q{width:100%;height:58px;border:0;border-radius:14px;background:var(--fundo);color:#fff;caret-color:#fff;padding:0 60px 0 54px;font-size:20px;-webkit-appearance:none}
+#q::placeholder{color:#d5ecdc;opacity:1}#q::-webkit-search-cancel-button{display:none}
 #limpar{position:absolute;right:7px;top:7px;width:44px;padding:0;font-size:24px;line-height:1}
 
-.corpo{display:grid;grid-template-columns:minmax(0,1fr);padding-block:8px 72px}
+.corpo{display:grid;grid-template-columns:minmax(0,1fr);padding-block:16px 72px}
 #cats{display:flex;gap:8px;overflow-x:auto;margin-inline:calc(-1*max(16px,3vw));padding:6px max(16px,3vw) 12px;scrollbar-width:none}
 #cats button{flex:none;white-space:nowrap;font-weight:600}
 #cats small{font-size:14px;color:var(--mudo);margin-left:5px}
@@ -56,7 +54,6 @@ section.cat{margin-top:26px}
 .nome{flex:1;line-height:1.25;text-wrap:pretty}
 mark{background:var(--sol);color:inherit;border-radius:3px}
 .tag{display:inline-block;font-size:13px;font-weight:700;line-height:1;padding:4px 7px;border-radius:6px;margin-left:6px;background:var(--sol);white-space:nowrap}
-.tag.conf{background:none;box-shadow:inset 0 0 0 1.5px var(--mudo);color:var(--mudo)}
 .preco{font:800 27px/1 var(--cond);color:var(--verde);white-space:nowrap;font-variant-numeric:tabular-nums}
 .preco small{font:600 15px "Sofia Sans",sans-serif;color:var(--mudo);margin-right:3px}
 .acoes{display:flex;gap:6px}.acoes button{padding:0 12px;font-size:15px}
@@ -64,11 +61,10 @@ mark{background:var(--sol);color:inherit;border-radius:3px}
 .vazio{padding:56px 0;text-align:center}.vazio h2{font-size:32px;margin-bottom:6px}.vazio p{margin:0 0 18px;color:var(--mudo)}
 
 #editor{margin-top:10px;display:grid;gap:16px}
-form{background:var(--folha);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+form{background:#fff;border:1.5px solid var(--linha);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
 form h2{font-size:28px;color:var(--fundo)}
 form p{margin:0;color:var(--mudo);font-size:16px}
 form>button,form .fim{align-self:start}.fim{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
-form button:not(.cheio){background:#fff}
 label{font-weight:600;display:block}
 label input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px;min-height:48px;border:1.5px solid #8fb39c;border-radius:10px;background:#fff;padding:8px 12px;font-weight:400}
 textarea{flex:1;min-height:150px;resize:vertical}
@@ -83,7 +79,7 @@ textarea{flex:1;min-height:150px;resize:vertical}
 #acesso{max-width:560px}#sair{margin-bottom:20px}
 form a{color:var(--verde);font-weight:700}form ol{margin:0;padding-left:22px}form ol li{margin-bottom:6px}
 details{border:1.5px solid var(--linha);border-radius:16px;padding:0 20px}summary{cursor:pointer;font-weight:700;padding:14px 0}details ol{padding-bottom:16px}
-.rodape{background:var(--fundo);color:#fff;padding-block:24px}
+.rodape{color:var(--mudo);border-top:1px solid var(--linha);padding-block:24px}
 
 @media(min-width:900px){
  .corpo{grid-template-columns:250px minmax(0,1fr);gap:44px;padding-top:14px}
@@ -114,7 +110,6 @@ details{border:1.5px solid var(--linha);border-radius:16px;padding:0 20px}summar
   <input id="q" type="search" placeholder="Pesquisar produto" aria-label="Pesquisar produto" autocomplete="off" enterkeyhint="search">
   <button id="limpar" type="button" aria-label="Limpar pesquisa" hidden>×</button>
  </div></div></div>
- <div class="toldo"></div>
 </div>
 
 <div class="w corpo">
@@ -143,7 +138,7 @@ details{border:1.5px solid var(--linha);border-radius:16px;padding:0 20px}summar
     </div>
     <label>Categoria<select id="cat"></select></label>
     <label id="nova-l" hidden>Nome da nova categoria<input id="nova" autocomplete="off"></label>
-    <div class="chk"><label><input type="checkbox" id="novo">Marcar como novo</label><label><input type="checkbox" id="conf">Preço a confirmar</label></div>
+    <div class="chk"><label><input type="checkbox" id="promo">Em promoção</label></div>
     <p class="erro" id="e1" role="alert" hidden></p>
     <div class="fim"><button class="cheio" id="salvar">Adicionar</button><button type="button" id="cancelar" hidden>Cancelar</button></div>
    </form>
@@ -164,8 +159,8 @@ details{border:1.5px solid var(--linha);border-radius:16px;padding:0 20px}summar
 <footer class="rodape"><div class="w">Tabela de preços para uso da equipe.</div></footer>
 <div id="aviso" role="status" hidden><span></span><button type="button">Desfazer</button></div>
 
-<script src="lista.js"></script>
-<script src="github.js"></script>
-<script src="app.js"></script>
+<script src="lista.js?v=2"></script>
+<script src="github.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

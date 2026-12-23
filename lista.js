@@ -19,22 +19,21 @@ const Lista = {
       const negrito = /^\s*(\*\*|#)/.test(bruta);
       let l = bruta.replace(/[*#]+/g, '').replace(/^\s*[-–—•]\s*/, '').trim();
       if (!l) continue;
-      const confirmar = /\(\s*confirmar\s*\)/i.test(l), novo = /\(\s*novo\s*\)/i.test(l);
-      l = l.replace(/\(\s*(confirmar|novo)\s*\)/gi, '').trim();
+      const promo = /\(\s*promo[çc][ãa]o\s*\)/i.test(l);
+      l = l.replace(/\(\s*(confirmar|novo|promo[çc][ãa]o)\s*\)/gi, '').trim();
       const m = l.match(/^(.+?)[\s:=–—-]+(?:(\d+)\s*(?:por|x)\s*)?(?:R\$\s*)?(\d[\d.]*(?:,\d{1,2})?)$/i);
       const temPreco = m && (/R\$/i.test(l) || /[.,]\d{2}$/.test(l) || /[–—:=-]\s*\d+$/.test(l));
       const preco = temPreco ? Lista.preco(m[3]) : null;
       if (preco) {
         const p = { id: Lista.id(m[1]), nome: m[1].trim(), cat, preco };
         if (+m[2] > 1) p.qtd = +m[2];
-        if (novo) p.novo = true;
-        if (confirmar) p.confirmar = true;
+        if (promo) p.promo = true;
         itens.push(p);
       } else if (!/\d/.test(l) && (negrito || l === l.toLocaleUpperCase('pt-BR'))) cat = Lista.titulo(l);
       else erros.push(l);
     }
     return { itens, erros };
   },
-  linha: p => `- ${p.nome} – ${p.qtd ? p.qtd + ' por ' : ''}${Lista.reais(p.preco)}${p.novo ? ' (novo)' : ''}${p.confirmar ? ' (confirmar)' : ''}`,
+  linha: p => `- ${p.nome} – ${p.qtd ? p.qtd + ' por ' : ''}${Lista.reais(p.preco)}${p.promo ? ' (promoção)' : ''}`,
 };
 if (typeof module !== 'undefined') module.exports = Lista;

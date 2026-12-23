@@ -1,5 +1,5 @@
 {
- "v": 1798043275834,
+ "v": 1798045860137,
  "lista": [
   {
    "id": "acucar-kg",
@@ -694,8 +694,7 @@
    "id": "esmalte-leo-mandou-flores-risque",
    "nome": "Esmalte Leo Mandou Flores Risqué",
    "cat": "Beleza",
-   "preco": 8.75,
-   "confirmar": true
+   "preco": 8.75
   },
   {
    "id": "esmalte-nude-risque",
@@ -710,25 +709,16 @@
    "preco": 8.75
   },
   {
-   "id": "embalagem-mini-torta-branca-g-32",
-   "nome": "Embalagem mini torta branca G-32",
-   "cat": "Descartáveis e embalagens",
-   "preco": 3,
-   "confirmar": true
-  },
-  {
    "id": "embalagem-torta-pudim-preta-g-40",
    "nome": "Embalagem torta/pudim preta G-40",
    "cat": "Descartáveis e embalagens",
-   "preco": 7.25,
-   "confirmar": true
+   "preco": 7.25
   },
   {
    "id": "prato-descartavel-21-cm-branco-cristalcopo-pacote-com-10",
    "nome": "Prato descartável 21 cm branco Cristalcopo (pacote com 10)",
    "cat": "Descartáveis e embalagens",
-   "preco": 7.75,
-   "confirmar": true
+   "preco": 7.75
   },
   {
    "id": "cola-para-tubo-pvc-pequena",
@@ -771,6 +761,12 @@
    "nome": "Gel Matigel",
    "cat": "Outros",
    "preco": 13
+  },
+  {
+   "id": "embalagem-mini-torta-prata-g-32",
+   "nome": "Embalagem mini torta prata G-32",
+   "cat": "Descartáveis e embalagens",
+   "preco": 3
   }
  ]
 }

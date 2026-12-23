@@ -1,1 +1,1 @@
-Guarda só dados.json, a lista criptografada. É gravado pelo próprio site.
+Guarda dados.json, a lista que o site mostra. É gravado pelo próprio site.
